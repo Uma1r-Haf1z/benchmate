@@ -141,7 +141,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
     mode = st.selectbox("Recognition mode", list(MODES), key="recognition_mode",
                         help="Auto keeps electronics on a detected board when people are visible. Mixed allows loose parts.")
 
-section = st.segmented_control("Workspace", ["Inspect", "Build", "Circuit Synthesizer", "Manual"],
+section = st.segmented_control("Workspace", ["Inspect", "Build", "Circuit Synthesizer", "Calculator", "Manual"],
                                default="Inspect", key="workspace_section", label_visibility="collapsed")
 
 source = (args.source or "samples/bench_demo.png") if view == "Sample photo" else int(camera_index)
@@ -467,6 +467,43 @@ def synthesizer_panel():
                         st.rerun()
 
 
+def calculator_panel():
+    from benchmate.core import calculator as calc
+
+    st.subheader("Calculator", icon=":material/calculate:")
+    kind = st.radio("What do you need?", ["Resistor for an LED", "Lower a voltage", "Capacitor timing"], horizontal=True, key="calc_kind")
+    try:
+        if kind == "Resistor for an LED":
+            a, b, c, d = st.columns(4)
+            colour = a.selectbox("LED colour", list(calc.LED_FORWARD_V), format_func=str.capitalize, key="calc_colour")
+            supply = b.number_input("Supply (V)", 0.0, 60.0, 9.0, step=0.5, key="calc_supply")
+            current = c.number_input("Current (mA)", 0.0, 100.0, 15.0, step=1.0, key="calc_current")
+            leds = d.number_input("LEDs in series", 1, 20, 1, key="calc_leds")
+            r = calc.led_resistor(supply, calc.LED_FORWARD_V[colour], current, leds)
+            st.metric("Use this resistor", f"{calc.format_ohms(r.ohms)}, {r.rating_w:g} W")
+            st.write(f"The LED gets {r.current_ma:.1f} mA. The exact value is {calc.format_ohms(r.exact_ohms)}, rounded up to one you can buy.")
+            st.caption(f"Assumes {calc.LED_FORWARD_V[colour]:g} V per {colour} LED. Check your LED's datasheet.")
+        elif kind == "Lower a voltage":
+            a, b, c = st.columns(3)
+            in_v = a.number_input("Input (V)", 0.0, 60.0, 5.0, step=0.5, key="calc_in")
+            out_v = b.number_input("Output wanted (V)", 0.0, 60.0, 3.3, step=0.1, key="calc_out")
+            load = c.number_input("Load (kΩ, 0 for none)", 0.0, 10_000.0, 0.0, step=10.0, key="calc_load")
+            top, bottom = calc.divider_for(in_v, out_v)
+            d = calc.voltage_divider(in_v, top, bottom, load * 1000 or None)
+            st.metric("Use these resistors", f"{calc.format_ohms(top)} on top, {calc.format_ohms(bottom)} below")
+            st.write(f"The output is {d.out_v:.2f} V" + (f" with your load, or {d.unloaded_v:.2f} V without it." if load else " with nothing connected."))
+            st.caption("A divider suits signals and sensors. Use a regulator to power anything.")
+        else:
+            a, b = st.columns(2)
+            kohm = a.number_input("Resistor (kΩ)", 0.0, 10_000.0, 10.0, step=1.0, key="calc_r")
+            uf = b.number_input("Capacitor (µF)", 0.0, 100_000.0, 100.0, step=1.0, key="calc_c")
+            t = calc.rc_timing(kohm * 1000, uf)
+            st.metric("Fully charged in about", calc.format_seconds(t.full_s))
+            st.write(f"Half charged in {calc.format_seconds(t.half_s)}. The time constant is {calc.format_seconds(t.time_constant_s)}.")
+    except ValueError as exc:
+        st.warning(str(exc))
+
+
 with left:
     if section in ("Inspect", "Build"):
         video_panel()
@@ -476,6 +513,8 @@ with left:
             build_panel()
     elif section == "Circuit Synthesizer":
         synthesizer_panel()
+    elif section == "Calculator":
+        calculator_panel()
     else:
         source_panel()
         st.divider()
