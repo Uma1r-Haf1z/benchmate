@@ -27,8 +27,7 @@ still records through a Windows input; select a microphone explicitly with
 `run_benchmate.bat --input-device 2` (replace 2 with its actual device index).
 
 The Windows default input on the tested machine was a virtual cable. The updated doctor warns
-about that; an open virtual input is not proof of working microphone capture. See
-[HUMAN_VOICE_FIXES.md](HUMAN_VOICE_FIXES.md) for validation and limits.
+about that; an open virtual input is not proof of working microphone capture.
 
 ---
 
