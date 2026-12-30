@@ -4,6 +4,9 @@
   python -m benchmate.cli ingest data/datasheets
   python -m benchmate.cli projects
   python -m benchmate.cli report
+  python -m benchmate.cli calc led 9 2 20        (supply V, LED V, mA)
+  python -m benchmate.cli calc divider 5 3.3     (input V, output V)
+  python -m benchmate.cli calc rc 10000 100      (ohms, microfarads)
 """
 from __future__ import annotations
 
@@ -55,7 +58,33 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_calc(args) -> int:
+    from benchmate.core import calculator as calc
+
+    ohms = calc.format_ohms
+    try:
+        if args.kind == "led":
+            r = calc.led_resistor(args.supply, args.forward, args.ma, args.leds)
+            print(f"Use {ohms(r.ohms)}, {r.rating_w:g} W. The LED gets {r.current_ma:.1f} mA (exact value {ohms(r.exact_ohms)}).")
+        elif args.kind == "divider":
+            top, bottom = calc.divider_for(args.input, args.output)
+            out = calc.voltage_divider(args.input, top, bottom).out_v
+            print(f"Use {ohms(top)} on top and {ohms(bottom)} below. The output is {out:.2f} V with nothing connected.")
+        else:
+            t = calc.rc_timing(args.ohms, args.uf)
+            fmt = calc.format_seconds
+            print(f"Time constant {fmt(t.time_constant_s)}. Half charged in {fmt(t.half_s)}, full in about {fmt(t.full_s)}.")
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv=None) -> int:
+    # Windows pipes default to an old encoding that has no Ω or µ.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="benchmate")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("ask", help="ask a text question (no camera)")
@@ -66,6 +95,20 @@ def main(argv=None) -> int:
     i.set_defaults(fn=cmd_ingest)
     sub.add_parser("projects", help="list guided build projects").set_defaults(fn=cmd_projects)
     sub.add_parser("report", help="instructor dashboard: where students get stuck").set_defaults(fn=cmd_report)
+    c = sub.add_parser("calc", help="LED resistor, voltage divider and RC timing sums")
+    c.set_defaults(fn=cmd_calc)
+    kinds = c.add_subparsers(dest="kind", required=True)
+    led = kinds.add_parser("led", help="resistor for an LED")
+    led.add_argument("supply", type=float)
+    led.add_argument("forward", type=float)
+    led.add_argument("ma", type=float)
+    led.add_argument("--leds", type=int, default=1, help="LEDs in series")
+    div = kinds.add_parser("divider", help="resistors for a lower voltage")
+    div.add_argument("input", type=float)
+    div.add_argument("output", type=float)
+    rc = kinds.add_parser("rc", help="capacitor charging time")
+    rc.add_argument("ohms", type=float)
+    rc.add_argument("uf", type=float)
     args = p.parse_args(argv)
     return args.fn(args)
 
