@@ -24,9 +24,9 @@ def test_grounding_regression(tmp_path):
     pytest.importorskip("reportlab")
     build = _load("build_manual", ROOT / "scripts" / "build_manual.py")
     ev = _load("evaluate", ROOT / "scripts" / "evaluate.py")
-    from lablens.rag.store import HybridStore
+    from benchmate.rag.store import HybridStore
 
-    pdf = tmp_path / "LabLens_Lab_Manual.pdf"
+    pdf = tmp_path / "Benchmate_Lab_Manual.pdf"
     build.render_pdf(ROOT / "knowledge" / "lab_manual.md", pdf)
     store = HybridStore(tmp_path / "index", use_dense=False)
     store.add_pdf(pdf)

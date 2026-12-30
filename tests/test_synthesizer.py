@@ -1,6 +1,6 @@
 """Unit tests for the material-based circuit synthesizer."""
 import pytest
-from lablens.core.synthesizer import (
+from benchmate.core.synthesizer import (
     CircuitSynthesizer,
     normalize_materials,
     SynthesizedProject,

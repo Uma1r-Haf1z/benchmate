@@ -1,4 +1,4 @@
-# LabLens: what needs a human
+# Benchmate: what needs a human
 
 Everything here needs your accounts, your computer, your hardware or your judgement. For each item: **why**
 it couldn't be automated, **exactly what to do**, and **how long** it takes. Work top to bottom.
@@ -17,9 +17,9 @@ model download and conversion (verified), sample demo data, and a local git comm
 `.bat` files, a real webcam, a microphone, speakers or MediaPipe hand tracking.
 
 1. Double-click `setup_windows.bat` (needs internet). If it says Python is missing, see step 2.
-2. Run `run_lablens.bat doctor`. Every line should be `OK` (`WARN` for LLM is fine until steps 3–4).
-3. Run `run_lablens.bat demo`: an annotated photo opens and the answer cites the manual.
-4. Run `run_lablens.bat`: point at a part, check it **LOCKS**, press `SPACE`, ask "which leg is positive?"
+2. Run `run_benchmate.bat doctor`. Every line should be `OK` (`WARN` for LLM is fine until steps 3–4).
+3. Run `run_benchmate.bat demo`: an annotated photo opens and the answer cites the manual.
+4. Run `run_benchmate.bat`: point at a part, check it **LOCKS**, press `SPACE`, ask "which leg is positive?"
 5. Test 👍 ✋ ✊ in front of the camera.
 
 If anything fails, copy the red error text: it names the file and line.
@@ -47,27 +47,27 @@ Without a key: answers come from Ollama (step 4) or as quoted manual sentences.
 
 1. Install from <https://ollama.com/download>. Your PC has an `.ollama` folder, so it may already be there.
 2. In a terminal: `ollama pull llama3.2:3b`
-3. `run_lablens.bat doctor` should now show `ollama llama3.2:3b`.
+3. `run_benchmate.bat doctor` should now show `ollama llama3.2:3b`.
 
 This is what makes the "pull the Wi-Fi and it still answers properly" moment work.
 
-### 5. Push to GitHub (`zephruszorro/lablens`) · 2 min · MUST if judges want a link
+### 5. Push to GitHub (`zephruszorro/benchmate`) · 2 min · MUST if judges want a link
 
 **Why I couldn't:** the GitHub token in my environment was invalid, my GitHub connection only covers the
 `codingclub-aitm` organisation, and the browser on your PC isn't signed in to GitHub. I won't handle your
 password. Everything is already committed locally (branch `main`).
 
-In a terminal opened in this `lablens` folder, either:
+In a terminal opened in this `benchmate` folder, either:
 
 ```
 gh auth login
-gh repo create lablens --private --source . --push
+gh repo create benchmate --private --source . --push
 ```
 
-or create an **empty** repo named `lablens` at <https://github.com/new> (no README, no .gitignore), then:
+or create an **empty** repo named `benchmate` at <https://github.com/new> (no README, no .gitignore), then:
 
 ```
-git remote add origin https://github.com/zephruszorro/lablens.git
+git remote add origin https://github.com/zephruszorro/benchmate.git
 git push -u origin main
 ```
 
@@ -89,7 +89,7 @@ The model weights are **not** committed, on purpose (see step 10). Setup downloa
 * Put a desk lamp on the bench and avoid glare from overhead lights on the shiny IC.
 * Use a plain, matte background around the breadboard.
 * Rehearse the 2-minute script in [RUN_GUIDE.md §5](RUN_GUIDE.md) **at least 3 times**, including
-  the camera-failure fallback (`run_lablens.bat photo`).
+  the camera-failure fallback (`run_benchmate.bat photo`).
 * Bring a phone hotspot in case the venue Wi-Fi blocks Groq or GitHub.
 
 ---
@@ -153,7 +153,7 @@ checked) for your own use, and the README credits both authors.
 
 ### 11. Choose a licence for your code · 2 min
 
-I did not pick one, because it's your decision. If you want others to reuse LabLens, add a `LICENSE`
+I did not pick one, because it's your decision. If you want others to reuse Benchmate, add a `LICENSE`
 file. On GitHub: **Add file → Create new file → name it LICENSE → Choose a license template** (MIT is
 the common choice for student projects).
 

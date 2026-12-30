@@ -1,6 +1,6 @@
-# LabLens: run and operate
+# Benchmate: run and operate
 
-How to install, run, operate and demo LabLens. The jobs only you can do are in
+How to install, run, operate and demo Benchmate. The jobs only you can do are in
 [MANUAL_STEPS.md](MANUAL_STEPS.md).
 
 ---
@@ -24,7 +24,7 @@ For voice input in the browser, use **Record your question**, stop recording, re
 Recognition runs with cached local Whisper, so the unavailable Groq endpoint does not block it.
 Select the physical microphone in your browser if the recording is silent. The desktop SPACE key
 still records through a Windows input; select a microphone explicitly with
-`run_lablens.bat --input-device 2` (replace 2 with its actual device index).
+`run_benchmate.bat --input-device 2` (replace 2 with its actual device index).
 
 The Windows default input on the tested machine was a virtual cable. The updated doctor warns
 about that; an open virtual input is not proof of working microphone capture. See
@@ -40,13 +40,13 @@ about that; an open virtual input is not proof of working microphone capture. Se
 | Python | **3.10, 3.11 or 3.12** (3.11 recommended). MediaPipe does not support 3.13 yet. |
 | Camera | Any USB webcam or the laptop camera. A top-down mount over the breadboard is best. |
 | Microphone / speakers | Laptop built-ins are fine. A headset mic helps in a noisy hall. |
-| Internet | Once, for setup (roughly 1 GB of downloads). Afterwards LabLens runs fully offline. |
+| Internet | Once, for setup (roughly 1 GB of downloads). Afterwards Benchmate runs fully offline. |
 
 ---
 
 ## 2. One-time setup (about 10 minutes)
 
-1. Open the `lablens` folder.
+1. Open the `benchmate` folder.
 2. Double-click **`setup_windows.bat`**.
 
 It will:
@@ -58,7 +58,7 @@ It will:
 4. download the MediaPipe hand model and the offline speech-to-text model (Whisper `base.en`)
 5. download the sample bench photo (`samples\bench_demo.png`)
 6. build the lab-manual PDF and its search index (`data\`)
-7. run the self-check (`lablens.doctor`) and print **READY** or what is missing
+7. run the self-check (`benchmate.doctor`) and print **READY** or what is missing
 
 Re-running it is safe: anything already downloaded and verified is kept.
 
@@ -68,21 +68,21 @@ Re-running it is safe: anything already downloaded and verified is kept.
   See [MANUAL_STEPS.md](MANUAL_STEPS.md) §3.
 * **Offline AI answers:** install Ollama and run `ollama pull llama3.2:3b`. See §4 there.
 
-Without either, LabLens still answers, by quoting the most relevant manual sentences with their
+Without either, Benchmate still answers, by quoting the most relevant manual sentences with their
 page numbers.
 
 ---
 
-## 3. Every time: start LabLens
+## 3. Every time: start Benchmate
 
 | Double-click / run | What opens | When to use it |
 |---|---|---|
-| `run_lablens.bat` | Desktop window with the live webcam | **The live demo** (lowest latency) |
-| `run_lablens.bat web` | Browser UI with the cited datasheet page beside each answer | Showing the citation page on a projector |
-| `run_lablens.bat photo` | Desktop window on the sample photo; point with the mouse | **Backup demo** if the camera fails |
-| `run_lablens.bat demo` | Runs once on the sample photo and opens `demo_out\demo_annotated.jpg` | Quick proof that everything works |
-| `run_lablens.bat doctor` | Self-check | **Before every demo** |
-| `run_lablens.bat eval` | Grounding numbers | Numbers for your slides |
+| `run_benchmate.bat` | Desktop window with the live webcam | **The live demo** (lowest latency) |
+| `run_benchmate.bat web` | Browser UI with the cited datasheet page beside each answer | Showing the citation page on a projector |
+| `run_benchmate.bat photo` | Desktop window on the sample photo; point with the mouse | **Backup demo** if the camera fails |
+| `run_benchmate.bat demo` | Runs once on the sample photo and opens `demo_out\demo_annotated.jpg` | Quick proof that everything works |
+| `run_benchmate.bat doctor` | Self-check | **Before every demo** |
+| `run_benchmate.bat eval` | Grounding numbers | Numbers for your slides |
 
 If the wrong camera opens, change `camera_index` in `config.yaml` (0, 1, 2…) and run `doctor` again.
 
@@ -97,14 +97,14 @@ If the wrong camera opens, change `camera_index` in `config.yaml` (0, 1, 2…) a
    You can lower your hand: the lock stays for about 4 seconds.
 2. **Ask:** press `SPACE` and speak (it stops when you stop talking), or press `ENTER`, type, then
    `ENTER` again.
-3. LabLens answers out loud. The text and the cited page (for example `[LabLens_Lab_Manual.pdf p.3]`)
+3. Benchmate answers out loud. The text and the cited page (for example `[Benchmate_Lab_Manual.pdf p.3]`)
    appear at the bottom.
 
 Follow-ups keep the context: after "what is this 555?", "and pin 4?" still refers to that 555.
 
 **Say the number printed on a chip.** The camera knows a part's *type* (IC, LED…), not its part number,
 and several ICs share the "IC" class. "this 555", "LM358", "five five five" all work. Without a number,
-LabLens asks which chip it is (with an LLM) or quotes both candidates (without one).
+Benchmate asks which chip it is (with an LLM) or quotes both candidates (without one).
 
 No hand tracking? **Hold the left mouse button** on a part: the cursor acts as your fingertip.
 
@@ -124,7 +124,7 @@ No hand tracking? **Hold the left mouse button** on a part: the cursor acts as y
 ### Guided Build
 
 1. Press `3` (LED + resistor) for the quickest run.
-2. LabLens speaks step 1. Do it on the bench.
+2. Benchmate speaks step 1. Do it on the bench.
 3. When the camera sees the step is done, it says **"Looks good"**. Give 👍 or press `N`.
 4. If something is missing it says so, for example *"I don't see the resistor yet."*
    A **second 👍 within 6 seconds** skips the check (for when the camera is wrong, not you).
@@ -142,9 +142,9 @@ band reading when you point at a resistor.
 
 ## 5. Two-minute demo script
 
-Run `run_lablens.bat doctor` 10 minutes before. Then start `run_lablens.bat`.
+Run `run_benchmate.bat doctor` 10 minutes before. Then start `run_benchmate.bat`.
 
-| # | You do / say | LabLens does | Point to make |
+| # | You do / say | Benchmate does | Point to make |
 |---|---|---|---|
 | 1 | Point at the **IC**: "What is this 555 and which pin is ground?" | Locks on the IC; answers pin 1 GND, citing manual p.7 | "The fingertip tells it *which* part; the voice says *what* I want." |
 | 1b | Still pointing: "And what does pin 4 do?" | RESET, active low, p.7 | It remembers the context across follow-ups |
@@ -159,7 +159,7 @@ Run `run_lablens.bat doctor` 10 minutes before. Then start `run_lablens.bat`.
 
 | Problem | Fallback |
 |---|---|
-| Camera dies | `run_lablens.bat photo`; point with the mouse |
+| Camera dies | `run_benchmate.bat photo`; point with the mouse |
 | Hand tracking jittery | Hold the left mouse button to point |
 | Mic doesn't catch you | `ENTER` and type the question |
 | A part isn't detected | Say "the detector is pre-trained on public data; with photos of our own kit it improves", then point at a part it does see |
@@ -172,8 +172,8 @@ Run `run_lablens.bat doctor` 10 minutes before. Then start `run_lablens.bat`.
 | Path | What it is |
 |---|---|
 | `knowledge/lab_manual.md` | Source of the 14-page lab manual: breadboard, resistors, LEDs, capacitors, diodes, BC547/2N2222, NE555, LM358, Arduino, safety, 4 guided projects |
-| `data/datasheets/LabLens_Lab_Manual.pdf` | The rendered manual (one topic per page, so citations are exact) |
-| `lablens/guided/projects/*.json` | The 4 Guided Build projects |
+| `data/datasheets/Benchmate_Lab_Manual.pdf` | The rendered manual (one topic per page, so citations are exact) |
+| `benchmate/guided/projects/*.json` | The 4 Guided Build projects |
 | `samples/bench_demo.png` | Real bench photo used by `photo` and `demo` modes (downloaded at setup) |
 | `eval/grounding.csv` | 40 hand-labelled questions with the page that answers each, 16 asked while pointing |
 | `eval/pointing_template.csv` | Template for your own pointing-accuracy trials |
@@ -195,7 +195,7 @@ Without pointing: "Which PWM pins does the Arduino have?", "Something is getting
   `.venv\Scripts\python scripts\build_manual.py`.
 * **Your college's lab manual:** same, or edit `knowledge/lab_manual.md` (each `## ` heading becomes one
   page) and rebuild.
-* **New guided project:** copy a file in `lablens/guided/projects/` and edit the steps. `expect` lists
+* **New guided project:** copy a file in `benchmate/guided/projects/` and edit the steps. `expect` lists
   parts and counts, `zone` is the area of the board (0–1 from top-left), and `near` says which parts
   must sit together.
 
@@ -203,7 +203,7 @@ Without pointing: "Which PWM pins does the Arduino have?", "Something is getting
 
 ## 7. Numbers you can show (measured, reproducible)
 
-Run `run_lablens.bat eval`:
+Run `run_benchmate.bat eval`:
 
 | Metric | Result | Notes |
 |---|---|---|
@@ -223,14 +223,14 @@ The questions were written together with the manual, so these are internal bench
 
 ## 8. Instructor report
 
-Every question and step check is logged in `data\lablens_events.sqlite`. To see which steps students
+Every question and step check is logged in `data\benchmate_events.sqlite`. To see which steps students
 get stuck on:
 
 ```
-.venv\Scripts\python -m lablens.cli report
+.venv\Scripts\python -m benchmate.cli report
 ```
 
-Give each lab bench its own id before starting: `set LABLENS_BENCH=bench-07`.
+Give each lab bench its own id before starting: `set BENCHMATE_BENCH=bench-07`.
 
 ---
 
@@ -257,7 +257,7 @@ Give each lab bench its own id before starting: `set LABLENS_BENCH=bench-07`.
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
 python -m pytest -q tests                  # 58 tests
-python -m lablens.cli ask "which pin is ground on the NE555?"
+python -m benchmate.cli ask "which pin is ground on the NE555?"
 python scripts\evaluate.py grounding -v
 python scripts\demo.py path\to\photo.jpg --question "what is this?"
 ```

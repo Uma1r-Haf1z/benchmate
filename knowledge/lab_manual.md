@@ -1,6 +1,6 @@
-# LabLens Lab Manual
+# Benchmate Lab Manual
 
-Each "## " section below becomes one page of LabLens_Lab_Manual.pdf, so answers can cite an exact page.
+Each "## " section below becomes one page of Benchmate_Lab_Manual.pdf, so answers can cite an exact page.
 Values are typical figures for common hobby/lab parts. Always confirm against the manufacturer's
 datasheet for the exact part number printed on your component.
 

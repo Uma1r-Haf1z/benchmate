@@ -9,16 +9,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 import pytest
 
-from lablens.types import Detection, HandObservation
-from lablens.vision.pointing import resolve_pointed, segment_box_t, PointingResolver
-from lablens.vision.gestures import classify_rules, GestureDebouncer
-from lablens.core.query import compose, QueryContext, Conversation, Turn, extract_part_number, normalise_spoken_numbers, cache_key
-from lablens.rag.ingest import chunk_text, tags_for, DEFAULT_PART_KEYWORDS
-from lablens.rag.store import BM25, tokenize, HybridStore
-from lablens.llm.prompts import format_context
-from lablens.audio.tts import split_sentences, clean_for_speech
-from lablens.guided.engine import check_step, GuidedSession, Project
-from lablens.types import Citation
+from benchmate.types import Detection, HandObservation
+from benchmate.vision.pointing import resolve_pointed, segment_box_t, PointingResolver
+from benchmate.vision.gestures import classify_rules, GestureDebouncer
+from benchmate.core.query import compose, QueryContext, Conversation, Turn, extract_part_number, normalise_spoken_numbers, cache_key
+from benchmate.rag.ingest import chunk_text, tags_for, DEFAULT_PART_KEYWORDS
+from benchmate.rag.store import BM25, tokenize, HybridStore
+from benchmate.llm.prompts import format_context
+from benchmate.audio.tts import split_sentences, clean_for_speech
+from benchmate.guided.engine import check_step, GuidedSession, Project
+from benchmate.types import Citation
 
 
 def hand_pointing_at(x, y, dx=1.0, dy=0.0):
@@ -236,8 +236,8 @@ def test_guided_session_advances_on_thumbs_up():
 
 def test_projects_load_and_validate():
     import json
-    from lablens.guided.engine import list_projects
-    d = Path(__file__).resolve().parent.parent / "lablens" / "guided" / "projects"
+    from benchmate.guided.engine import list_projects
+    d = Path(__file__).resolve().parent.parent / "benchmate" / "guided" / "projects"
     projects = list_projects(d)
     assert len(projects) >= 3
     for p in projects.values():

@@ -1,4 +1,4 @@
-# LabLens configuration. Secrets (GROQ_API_KEY) go in .env, not here.
+# Benchmate configuration. Secrets (GROQ_API_KEY) go in .env, not here.
 
 vision:
   # Ensemble of open-source YOLOv8 component detectors (ONNX, run without PyTorch).
@@ -85,7 +85,7 @@ scraper:
   max_mb: 15
 
 dashboard:
-  db_path: data/lablens_events.sqlite
+  db_path: data/benchmate_events.sqlite
 
 guided:
-  projects_dir: lablens/guided/projects
+  projects_dir: benchmate/guided/projects

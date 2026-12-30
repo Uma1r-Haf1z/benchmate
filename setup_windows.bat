@@ -1,5 +1,5 @@
 @echo off
-REM LabLens one-time setup for Windows. Double-click, or run from a terminal in this folder.
+REM Benchmate one-time setup for Windows. Double-click, or run from a terminal in this folder.
 REM Creates .venv, installs the runtime (no PyTorch), downloads + converts the open-source models,
 REM caches the offline speech model and builds the knowledge base.
 setlocal
@@ -15,7 +15,7 @@ if not defined PY (
   python -c "import sys; raise SystemExit(0 if (3,10) <= sys.version_info[:2] <= (3,12) else 1)" >nul 2>&1 && set "PY=python"
 )
 if not defined PY (
-  echo [error] LabLens needs Python 3.10, 3.11 or 3.12 ^(MediaPipe has no 3.13 wheels yet^).
+  echo [error] Benchmate needs Python 3.10, 3.11 or 3.12 ^(MediaPipe has no 3.13 wheels yet^).
   echo         Install Python 3.11 from https://www.python.org/downloads/ and run this again.
   pause
   exit /b 1
@@ -32,10 +32,10 @@ pip install -r requirements.txt || goto :fail
 if not exist .env copy .env.example .env >nul
 
 python scripts\setup_models.py || goto :fail
-python -m lablens.doctor
+python -m benchmate.doctor
 
 echo.
-echo Setup complete. Start LabLens with run_lablens.bat
+echo Setup complete. Start Benchmate with run_benchmate.bat
 pause
 exit /b 0
 

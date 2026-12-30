@@ -2,10 +2,10 @@
 import time
 import numpy as np
 from types import SimpleNamespace
-from lablens.types import Detection
-from lablens.vision.detector import ComponentDetector, AsyncDetector, BaseDetector
-from lablens.vision.humans import boxes_match
-from lablens.runtime import gesture_controls_allowed
+from benchmate.types import Detection
+from benchmate.vision.detector import ComponentDetector, AsyncDetector, BaseDetector
+from benchmate.vision.humans import boxes_match
+from benchmate.runtime import gesture_controls_allowed
 
 
 def test_adjacent_people_are_not_deduplicated():
@@ -70,7 +70,7 @@ def test_failed_detection_clears_previous_boxes_and_recovers():
 
 
 def test_manual_selection_is_immediate_and_cannot_jump_to_another_part():
-    from lablens.runtime import Runtime, Snapshot
+    from benchmate.runtime import Runtime, Snapshot
     rt = Runtime.__new__(Runtime)
     rt._snap = Snapshot(detections=[Detection("led", .9, 0, 0, 20, 20, 7)])
     rt.select_component(7)
@@ -81,7 +81,7 @@ def test_manual_selection_is_immediate_and_cannot_jump_to_another_part():
 
 def test_missing_models_never_silently_present_fake_detections():
     import pytest
-    from lablens.config import Config
-    from lablens.vision.detector import build_detector
+    from benchmate.config import Config
+    from benchmate.vision.detector import build_detector
     with pytest.raises(RuntimeError, match="models missing"):
         build_detector(Config({"vision": {"models": [], "mock": False}}))

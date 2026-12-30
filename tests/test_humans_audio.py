@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from lablens.audio.stt import SpeechToText, decode_audio, resolve_input_device
-from lablens.config import Config
-from lablens.runtime import Runtime, Snapshot, gesture_controls_allowed
-from lablens.types import Detection, Selection
-from lablens.vision.humans import HumanResult, filter_components, pose_detections
-from lablens.vision.hands import virtual_hand
-from lablens.vision.pointing import PointingResolver, resolve_pointed
+from benchmate.audio.stt import SpeechToText, decode_audio, resolve_input_device
+from benchmate.config import Config
+from benchmate.runtime import Runtime, Snapshot, gesture_controls_allowed
+from benchmate.types import Detection, Selection
+from benchmate.vision.humans import HumanResult, filter_components, pose_detections
+from benchmate.vision.hands import virtual_hand
+from benchmate.vision.pointing import PointingResolver, resolve_pointed
 
 
 def test_person_mask_removes_fake_parts_but_keeps_separate_bench():
@@ -141,7 +141,7 @@ def test_concurrent_questions_are_rejected_and_pointing_is_captured():
 
 def test_browser_audio_returns_a_draft_without_sending_it(monkeypatch):
     rt = runtime_stub()
-    monkeypatch.setattr("lablens.audio.stt.decode_audio", lambda wav: np.ones(16000, np.float32))
+    monkeypatch.setattr("benchmate.audio.stt.decode_audio", lambda wav: np.ones(16000, np.float32))
     rt.stt = SimpleNamespace(transcribe=lambda audio: "Which pin is ground on the 555?")
     rt._answer = lambda *a: pytest.fail("recording was submitted without reviewing")
     t = rt.transcribe_recording(b"recorded audio")
@@ -152,8 +152,8 @@ def test_browser_audio_returns_a_draft_without_sending_it(monkeypatch):
 
 
 def test_empty_llm_response_falls_back_and_failure_is_not_retried(monkeypatch):
-    from lablens.llm.router import LLMRouter
-    monkeypatch.setattr("lablens.llm.router.is_online", lambda *a: True)
+    from benchmate.llm.router import LLMRouter
+    monkeypatch.setattr("benchmate.llm.router.is_online", lambda *a: True)
     class Backend:
         configured = True
         def __init__(self, name, tokens):

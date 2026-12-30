@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_onnx_writer_conv_silu_matches_numpy(tmp_path):
     ort = pytest.importorskip("onnxruntime")
-    from lablens.vision import onnx_writer as ow
+    from benchmate.vision import onnx_writer as ow
 
     rng = np.random.default_rng(0)
     x = rng.normal(size=(1, 2, 5, 5)).astype(np.float32)
@@ -37,7 +37,7 @@ def test_onnx_writer_conv_silu_matches_numpy(tmp_path):
 
 
 def test_varint_negative_roundtrip():
-    from lablens.vision.onnx_writer import _varint
+    from benchmate.vision.onnx_writer import _varint
 
     assert _varint(1) == b"\x01"
     assert _varint(300) == b"\xac\x02"
@@ -47,7 +47,7 @@ def test_varint_negative_roundtrip():
 # ---- post-processing ------------------------------------------------------------
 
 def test_nms_class_aware():
-    from lablens.vision.yolo_onnx import nms
+    from benchmate.vision.yolo_onnx import nms
 
     boxes = np.array([[0, 0, 10, 10], [1, 1, 11, 11], [0, 0, 10, 10]], np.float32)
     scores = np.array([0.9, 0.8, 0.7], np.float32)
@@ -57,7 +57,7 @@ def test_nms_class_aware():
 
 
 def test_letterbox_and_anchors():
-    from lablens.vision.yolo_onnx import letterbox, make_anchors
+    from benchmate.vision.yolo_onnx import letterbox, make_anchors
 
     img = np.zeros((480, 640, 3), np.uint8)
     lb, r, (px, py) = letterbox(img, 640)
@@ -67,7 +67,7 @@ def test_letterbox_and_anchors():
 
 
 def test_wbf_fuses_agreeing_models_and_respects_class_coverage():
-    from lablens.vision.ensemble import weighted_box_fusion
+    from benchmate.vision.ensemble import weighted_box_fusion
 
     a = (np.array([[10, 10, 50, 50]], np.float32), np.array([0.8], np.float32), np.array([0]), 1.0)
     b = (np.array([[12, 12, 52, 52], [100, 100, 140, 140]], np.float32), np.array([0.6, 0.7], np.float32),
@@ -84,7 +84,7 @@ def test_wbf_fuses_agreeing_models_and_respects_class_coverage():
 
 @pytest.mark.skipif(not (ROOT / "models" / "components_v8n_6cls.onnx").exists(), reason="run setup_models.py")
 def test_component_model_runs_and_has_expected_classes():
-    from lablens.vision.yolo_onnx import YoloOnnx
+    from benchmate.vision.yolo_onnx import YoloOnnx
 
     m = YoloOnnx(ROOT / "models" / "components_v8n_6cls.onnx", 800)
     assert {"Resistor", "LED", "Capacitor"} <= set(m.names.values())
@@ -96,7 +96,7 @@ def test_component_model_runs_and_has_expected_classes():
 
 def test_breadboard_detector_synthetic_and_negative():
     import cv2
-    from lablens.vision.breadboard import BreadboardDetector, synth_breadboard
+    from benchmate.vision.breadboard import BreadboardDetector, synth_breadboard
 
     d = BreadboardDetector().detect_once(synth_breadboard())
     assert d is not None and d.label == "breadboard" and d.width > 300
@@ -112,14 +112,14 @@ def test_breadboard_detector_synthetic_and_negative():
 ])
 @pytest.mark.parametrize("angle", [0, 30, 90, 160])
 def test_resistor_reader_synthetic(bands, ohms, angle):
-    from lablens.vision.resistor import read_resistor, synth_resistor
+    from benchmate.vision.resistor import read_resistor, synth_resistor
 
     r = read_resistor(synth_resistor(bands, angle=angle, seed=1))
     assert r is not None and r["ohms"] == pytest.approx(ohms)
 
 
 def test_colour_classifier():
-    from lablens.vision.resistor import classify_rgb
+    from benchmate.vision.resistor import classify_rgb
 
     assert classify_rgb((190, 35, 30)) == "red"
     assert classify_rgb((120, 60, 25)) == "brown"
@@ -128,8 +128,8 @@ def test_colour_classifier():
 # ---- answering without an LLM ---------------------------------------------------------
 
 def test_extractive_answer_cites_and_picks_fact():
-    from lablens.rag.store import extractive_answer
-    from lablens.types import Citation
+    from benchmate.rag.store import extractive_answer
+    from benchmate.types import Citation
 
     cites = [Citation("m.pdf", 7, "NE555 timer\nPin 1 GND (ground). Pin 8 VCC (supply). The 555 is a timer.", 1.0),
              Citation("m.pdf", 3, "LEDs\nThe longer leg is the anode.", 0.5)]
@@ -138,7 +138,7 @@ def test_extractive_answer_cites_and_picks_fact():
 
 
 def test_topic_boost_prefers_page_about_pointed_part(tmp_path):
-    from lablens.rag.store import HybridStore
+    from benchmate.rag.store import HybridStore
 
     st = HybridStore(tmp_path, use_dense=False)
     st.add_text("Guided project: diode with LED indicator\nUse a 330 ohm resistor before the LED.", "m.pdf", page=14)

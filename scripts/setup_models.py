@@ -50,7 +50,7 @@ def sha256(p: Path) -> str:
 def download(url: str, dest: Path) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": "LabLens-setup"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Benchmate-setup"})
     with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
         done = 0
@@ -67,9 +67,9 @@ def download(url: str, dest: Path) -> None:
 
 
 def setup_detectors() -> None:
-    from lablens.vision.export import export
+    from benchmate.vision.export import export
 
-    card = ["# Detection models used by LabLens", "",
+    card = ["# Detection models used by Benchmate", "",
             "These weights are third-party work, downloaded at setup time from their original repositories",
             "(pinned commits, SHA-256 verified) and converted to ONNX locally. They are not redistributed",
             "in this repository. Credit:", ""]
@@ -105,7 +105,7 @@ def setup_hands() -> None:
 
 
 def setup_humans() -> None:
-    from lablens.vision.export import export
+    from benchmate.vision.export import export
     person = MODELS / "person_yolov8n.pt"
     person_url = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt"
     person_sha = "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
@@ -134,7 +134,7 @@ def setup_humans() -> None:
 
 
 SAMPLE = {
-    # Real bench photo from the model author's repo (pinned commit, SHA-256), used by `run_lablens.bat demo`.
+    # Real bench photo from the model author's repo (pinned commit, SHA-256), used by `run_benchmate.bat demo`.
     # It is a phone-screen capture that already shows the author's own boxes; it is a smoke test, not a benchmark.
     "url": "https://github.com/hassanmroueh2003/Electronic-Component-Detection-using-YOLOv8/raw/"
            "e7f506c55347072e6dd997d6e4aff7c636067367/simulation-images/simulation-2-electronic-components.png",
@@ -155,7 +155,7 @@ def setup_sample() -> None:
             dest.unlink()
             print("[warn] sample photo checksum mismatch - skipped")
     except Exception as e:
-        print(f"[warn] could not download the sample photo ({e}); `run_lablens.bat demo` needs an image path")
+        print(f"[warn] could not download the sample photo ({e}); `run_benchmate.bat demo` needs an image path")
 
 
 def setup_speech() -> None:
@@ -165,7 +165,7 @@ def setup_speech() -> None:
     except ImportError:
         print("[skip] faster-whisper not installed - offline speech-to-text disabled")
         return
-    from lablens.config import get_config
+    from benchmate.config import get_config
 
     name = get_config().get("audio.whisper_local_model", "base.en")
     print(f"[download] offline speech model ({name}, ~150 MB, cached for offline use)")
@@ -203,7 +203,7 @@ def main() -> None:
         setup_speech()
     if not a.skip_knowledge:
         setup_knowledge()
-    print("\nSetup complete. Run:  python -m lablens.live   or   streamlit run app.py")
+    print("\nSetup complete. Run:  python -m benchmate.live   or   streamlit run app.py")
 
 
 if __name__ == "__main__":

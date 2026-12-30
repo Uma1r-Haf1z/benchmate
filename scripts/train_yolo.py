@@ -6,7 +6,7 @@
 data.yaml is the standard Ultralytics format (Roboflow "YOLOv8" export works as-is). Start from
 150-300 top-down photos of your bench under your lab lighting; label them in Roboflow or CVAT.
 The best checkpoint is copied to models/my_kit.pt. Add it to config.yaml under vision.models and
-LabLens converts it to ONNX (torch-free) on first load and fuses it with the bundled detectors.
+Benchmate converts it to ONNX (torch-free) on first load and fuses it with the bundled detectors.
 """
 import argparse
 import shutil
@@ -23,7 +23,7 @@ p.add_argument("--out", default="models/my_kit.pt")
 a = p.parse_args()
 
 model = YOLO(a.base)
-model.train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=16, patience=20, project="runs", name="lablens",
+model.train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=16, patience=20, project="runs", name="benchmate",
             exist_ok=True)
 out = Path(a.out)
 out.parent.mkdir(parents=True, exist_ok=True)

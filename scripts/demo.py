@@ -21,13 +21,13 @@ sys.path.insert(0, str(ROOT))
 def main() -> None:
     import cv2
 
-    from lablens.config import get_config
-    from lablens.core.assistant import LabLens
-    from lablens.guided.engine import check_step, list_projects
-    from lablens.vision.detector import build_detector
-    from lablens.vision.hands import virtual_hand
-    from lablens.vision.overlay import draw
-    from lablens.vision.pointing import PointingResolver, pointing_ray
+    from benchmate.config import get_config
+    from benchmate.core.assistant import Benchmate
+    from benchmate.guided.engine import check_step, list_projects
+    from benchmate.vision.detector import build_detector
+    from benchmate.vision.hands import virtual_hand
+    from benchmate.vision.overlay import draw
+    from benchmate.vision.pointing import PointingResolver, pointing_ray
 
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
@@ -69,8 +69,8 @@ def main() -> None:
 
     extra, reading = [], None
     if pointed is not None and pointed.label == "resistor":
-        from lablens.guided.engine import format_ohms
-        from lablens.vision.resistor import read_resistor
+        from benchmate.guided.engine import format_ohms
+        from benchmate.vision.resistor import read_resistor
 
         x1, y1, x2, y2 = (int(max(0, v)) for v in (pointed.x1, pointed.y1, pointed.x2, pointed.y2))
         reading = read_resistor(img[y1:y2, x1:x2])
@@ -78,23 +78,23 @@ def main() -> None:
             extra.append(f"COLOUR-BAND READER: bands {'-'.join(reading['bands'])} = about "
                          f"{format_ohms(reading['ohms'])} (confidence {reading['confidence']})")
 
-    lens = LabLens.from_config(cfg)
+    lens = Benchmate.from_config(cfg)
     if not lens.store.chunks:
         lens.store.build_from_dir(cfg.path("rag.pdf_dir", "data/datasheets"))
     ans = lens.ask(a.question, pointed=pointed, extra=extra)
 
     guided = None
     if a.project:
-        proj = list_projects(cfg.path("guided.projects_dir", "lablens/guided/projects"))[a.project]
+        proj = list_projects(cfg.path("guided.projects_dir", "benchmate/guided/projects"))[a.project]
         guided = [(i + 1, s["instruction"], check_step(s, dets)) for i, s in enumerate(proj.steps)]
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     vis = draw(img.copy(), dets, hand, sel, pointing_ray(hand, resolver.length_factor),
-               f"LabLens demo | {len(parts)} parts | pointing: {pointed.label if pointed else '-'}")
+               f"Benchmate demo | {len(parts)} parts | pointing: {pointed.label if pointed else '-'}")
     cv2.imwrite(str(out / "demo_annotated.jpg"), vis)
 
-    lines = [f"# LabLens demo - {Path(a.image).name}", "",
+    lines = [f"# Benchmate demo - {Path(a.image).name}", "",
              f"Detector: {type(det).__name__} ({t_det:.0f} ms) - classes: {', '.join(getattr(det, 'classes', []))}",
              "", "## Detections", ""]
     lines += [f"- {d.label} {d.conf:.2f} at ({d.x1:.0f},{d.y1:.0f})-({d.x2:.0f},{d.y2:.0f})" for d in dets] or ["- none"]

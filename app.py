@@ -1,4 +1,4 @@
-"""LabLens workspace: local vision, reviewed voice input, circuit synthesizer, and cited answers."""
+"""Benchmate workspace: local vision, reviewed voice input, circuit synthesizer, and cited answers."""
 from __future__ import annotations
 
 import argparse
@@ -10,10 +10,10 @@ from pathlib import Path
 import cv2
 import streamlit as st
 
-from lablens.config import ROOT, get_config
-from lablens.vision.humans import HUMAN_CLASSES
+from benchmate.config import ROOT, get_config
+from benchmate.vision.humans import HUMAN_CLASSES
 
-st.set_page_config(page_title="LabLens | Workbench", page_icon=":material/center_focus_strong:",
+st.set_page_config(page_title="Benchmate | Workbench", page_icon=":material/center_focus_strong:",
                    layout="wide", initial_sidebar_state="collapsed")
 
 cfg = get_config()
@@ -38,7 +38,7 @@ div[data-testid="stImage"] img {
     border-radius: 8px !important;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05) !important;
 }
-.lablens-header-status {
+.benchmate-header-status {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -51,7 +51,7 @@ div[data-testid="stImage"] img {
     color: #16372D;
     letter-spacing: 0.02em;
 }
-.lablens-pill-tag {
+.benchmate-pill-tag {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 10px;
@@ -79,7 +79,7 @@ MODES = {"Bench & loose components (All parts)": "mixed", "Auto: breadboard focu
 
 @st.cache_resource(scope="session", max_entries=1, on_release=lambda runtime: runtime.stop())
 def get_runtime(source):
-    from lablens.runtime import Runtime
+    from benchmate.runtime import Runtime
     return Runtime(cfg, source=source, speak=False)
 
 
@@ -91,7 +91,7 @@ def source_page_png(path, page, modified):
 
 
 with st.sidebar:
-    st.caption("LABLENS SETTINGS")
+    st.caption("BENCHMATE SETTINGS")
     st.space("small")
     st.subheader("Workspace", icon=":material/tune:")
     show_body = st.toggle("Show body skeletons", value=False)
@@ -105,7 +105,7 @@ with st.sidebar:
     with st.expander("Devices & diagnostics", icon=":material/settings_input_component:"):
         camera_index = st.number_input("Camera index", 0, 9, int(cfg.get("vision.camera_index", 0)), step=1,
                                        key="camera_index")
-        from lablens.audio.stt import input_devices, is_virtual_input
+        from benchmate.audio.stt import input_devices, is_virtual_input
         try:
             devices = input_devices()
         except Exception:
@@ -125,14 +125,14 @@ with st.sidebar:
 
 
 # Top header bar
-wordmark = ROOT / "assets" / "lablens-wordmark.svg"
+wordmark = ROOT / "assets" / "benchmate-wordmark.svg"
 if wordmark.exists():
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         st.image(str(wordmark), width=190)
-        st.markdown('<div class="lablens-header-status">● System Ready · Multimodal AI Bench</div>', unsafe_allow_html=True)
+        st.markdown('<div class="benchmate-header-status">● System Ready · Multimodal AI Bench</div>', unsafe_allow_html=True)
 else:
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
-        st.title("LabLens")
+        st.title("Benchmate")
         st.caption("ELECTRONICS WORKBENCH & MENTOR")
 
 with st.container(horizontal=True, vertical_alignment="bottom"):
@@ -153,7 +153,7 @@ try:
     rt = get_runtime(source)
 except Exception as exc:
     st.error(f"Could not start this workspace: {exc}")
-    st.caption("Check Devices & diagnostics, or run run_lablens.bat setup.")
+    st.caption("Check Devices & diagnostics, or run run_benchmate.bat setup.")
     st.stop()
 rt.set_speech_enabled(speak)
 rt.show_body = show_body
@@ -340,11 +340,11 @@ def build_panel():
 
 
 def synthesizer_panel():
-    from lablens.core.synthesizer import CircuitSynthesizer
+    from benchmate.core.synthesizer import CircuitSynthesizer
 
     st.subheader("Circuit & Project Synthesizer", icon=":material/auto_awesome:")
     st.caption("Input what components and materials you have on hand, or scan them directly from the bench camera. "
-               "LabLens synthesizes working circuits, calculations, schematics, and camera-verified builds.")
+               "Benchmate synthesizes working circuits, calculations, schematics, and camera-verified builds.")
 
     synth = CircuitSynthesizer()
 
@@ -463,7 +463,7 @@ def synthesizer_panel():
                     if st.button("Ask Assistant About This", icon=":material/chat:",
                                  key=f"ask_assistant_{p.id}_{idx}", use_container_width=True):
                         rt.ask(f"How do I wire and test the {p.title}?")
-                        st.toast(f"Consulted LabLens on {p.title}", icon="💡")
+                        st.toast(f"Consulted Benchmate on {p.title}", icon="💡")
                         st.rerun()
 
 

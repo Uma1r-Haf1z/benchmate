@@ -1,13 +1,13 @@
-# LabLens: a hands-free AI lab mentor you can point at
+# Benchmate: a hands-free AI lab mentor you can point at
 
 A camera watches your electronics bench. Point at a component and ask out loud,
-*"What is this and where does it connect?"* LabLens works out what is under your fingertip,
+*"What is this and where does it connect?"* Benchmate works out what is under your fingertip,
 retrieves the matching page of the lab manual or datasheet, and answers by voice with the cited
 page on screen. In **Guided Build** mode it walks you through a circuit and uses the camera to check
 that each part is actually on the board before moving on.
 
 It keeps working when the lab Wi-Fi dies: answers switch from Groq to a local Ollama model
-automatically, and if no LLM is available at all, LabLens quotes the relevant manual sentences with
+automatically, and if no LLM is available at all, Benchmate quotes the relevant manual sentences with
 page citations instead of failing.
 
 > **Start here:** [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md) covers install, controls, the 2-minute demo
@@ -25,18 +25,18 @@ verification evidence and remaining hardware limits.
    It creates a virtual environment, installs everything (no PyTorch), downloads and verifies the
    open-source component detectors, the hand model and the offline speech model, builds the
    knowledge base, then runs a self-check.
-2. Double-click **`run_lablens.bat`** to start.
+2. Double-click **`run_benchmate.bat`** to start.
 
 | Command | What it does |
 |---|---|
-| `run_lablens.bat` | Desktop window: lowest latency, best for the live demo |
-| `run_lablens.bat web` | Browser UI (Streamlit) with the cited datasheet page beside each answer |
-| `run_lablens.bat photo` | Live window on the sample photo; point with the mouse (camera-free backup demo) |
-| `run_lablens.bat demo` | One-shot run of the full pipeline on the sample photo |
-| `run_lablens.bat doctor` | Pre-demo check of camera, mic, models, LLM, speech |
-| `run_lablens.bat eval` | Grounding numbers (below) |
+| `run_benchmate.bat` | Desktop window: lowest latency, best for the live demo |
+| `run_benchmate.bat web` | Browser UI (Streamlit) with the cited datasheet page beside each answer |
+| `run_benchmate.bat photo` | Live window on the sample photo; point with the mouse (camera-free backup demo) |
+| `run_benchmate.bat demo` | One-shot run of the full pipeline on the sample photo |
+| `run_benchmate.bat doctor` | Pre-demo check of camera, mic, models, LLM, speech |
+| `run_benchmate.bat eval` | Grounding numbers (below) |
 
-Linux / macOS: `./setup.sh`, then `source .venv/bin/activate && python -m lablens.live`.
+Linux / macOS: `./setup.sh`, then `source .venv/bin/activate && python -m benchmate.live`.
 
 Optional: put a free Groq key in `.env` (`GROQ_API_KEY=...`) for fast online answers and speech,
 and install [Ollama](https://ollama.com) with `ollama pull llama3.2:3b` for offline answers.
@@ -76,17 +76,17 @@ sentence-by-sentence TTS  +  answer and cited page in the UI
 
 * **Pointing is the query.** The spoken words say *what* you want; the fingertip says *which part*.
   The composed query carries the detected class, so retrieval favours pages about that part.
-* **Closed-loop Guided Build.** Each project (`lablens/guided/projects/*.json`) lists the parts,
-  counts and approximate positions on the breadboard expected at each step. LabLens says
+* **Closed-loop Guided Build.** Each project (`benchmate/guided/projects/*.json`) lists the parts,
+  counts and approximate positions on the breadboard expected at each step. Benchmate says
   "I don't see the resistor yet" until it does.
 * **Resistor colour bands.** Point at a resistor and the band reader estimates its value; Guided Build
   uses it to catch a wrong resistor.
-* **Instructor report.** `python -m lablens.cli report` ranks the steps students fail most often.
+* **Instructor report.** `python -m benchmate.cli report` ranks the steps students fail most often.
 
 ## Models
 
-LabLens runs detectors with ONNX Runtime, so neither the runtime nor setup needs PyTorch. Ultralytics
-`.pt` checkpoints are converted by a built-in, torch-free exporter (`lablens/vision/export.py`).
+Benchmate runs detectors with ONNX Runtime, so neither the runtime nor setup needs PyTorch. Ultralytics
+`.pt` checkpoints are converted by a built-in, torch-free exporter (`benchmate/vision/export.py`).
 That exporter was checked against Ultralytics' official `yolov8n.pt` on their reference image
 (4 people + bus at 0.84–0.90, matching Ultralytics' own output).
 
@@ -164,11 +164,11 @@ Python 3.10–3.12 (`.github/workflows/tests.yml`).
 ## Layout
 
 ```
-setup_windows.bat / run_lablens.bat / setup.sh    one-click setup and launch
+setup_windows.bat / run_benchmate.bat / setup.sh    one-click setup and launch
 app.py                     Streamlit UI
 config.yaml                every tunable (models, thresholds, LLM, audio)
 knowledge/lab_manual.md    source of the lab manual PDF
-lablens/
+benchmate/
   runtime.py               camera + detector + hands + guided threads; one API for every UI
   live.py                  desktop window UI
   doctor.py                pre-demo self-check

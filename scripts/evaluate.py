@@ -32,10 +32,10 @@ def yolo_map(args) -> None:
 
 def pointing(args) -> None:
     import cv2
-    from lablens.config import get_config
-    from lablens.vision.detector import build_detector
-    from lablens.vision.hands import HandTracker
-    from lablens.vision.pointing import resolve_pointed
+    from benchmate.config import get_config
+    from benchmate.vision.detector import build_detector
+    from benchmate.vision.hands import HandTracker
+    from benchmate.vision.pointing import resolve_pointed
 
     cfg = get_config()
     det, hands = build_detector(cfg), HandTracker(max_hands=1)
@@ -53,9 +53,9 @@ def pointing(args) -> None:
 
 
 def latency(args) -> None:
-    from lablens.config import get_config
-    from lablens.llm.router import GroqBackend, OllamaBackend
-    from lablens.llm.prompts import system_prompt
+    from benchmate.config import get_config
+    from benchmate.llm.router import GroqBackend, OllamaBackend
+    from benchmate.llm.prompts import system_prompt
 
     cfg = get_config()
     q = [{"role": "system", "content": system_prompt("en")},
@@ -77,8 +77,8 @@ def latency(args) -> None:
 
 
 def _retrieval_ranks(rows, store, k, label_boost, use_pointing=True):
-    from lablens.core.query import QueryContext, compose
-    from lablens.types import Detection
+    from benchmate.core.query import QueryContext, compose
+    from benchmate.types import Detection
 
     ranks = []
     for r in rows:
@@ -100,14 +100,14 @@ def _summary(ranks, k):
 
 
 def grounding(args) -> None:
-    """Retrieval grounding: is the page that answers the question the one LabLens cites?
+    """Retrieval grounding: is the page that answers the question the one Benchmate cites?
 
     Runs with no LLM (retrieval is what decides the citation). Also runs an ablation with the pointed
     component removed, which measures what pointing adds. (A plain LLM without retrieval has no source to
     cite at all, so its citation accuracy is 0% by construction; that is the baseline.)
     """
-    from lablens.config import get_config
-    from lablens.rag.store import build_store
+    from benchmate.config import get_config
+    from benchmate.rag.store import build_store
 
     cfg = get_config()
     store = build_store(cfg)
@@ -138,7 +138,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     y = sub.add_parser("yolo")
-    y.add_argument("--weights", default="models/lablens_yolov5s.pt")
+    y.add_argument("--weights", default="models/benchmate_yolov5s.pt")
     y.add_argument("--data", default="data/eval/data.yaml")
     y.set_defaults(fn=yolo_map)
     pt = sub.add_parser("pointing")
